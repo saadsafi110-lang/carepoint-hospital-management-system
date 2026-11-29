@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · CarePoint HMS{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div><h1 class="h2 mb-1">Dashboard</h1><p class="text-secondary mb-0">Today · {{ today }}</p></div>
+  {% if current_user.role in ['admin', 'receptionist', 'patient'] %}
+  <a class="btn btn-primary" href="{{ url_for('appointments.create') }}">Book appointment</a>
+  {% endif %}
+</div>
+{% if current_user.role != 'patient' %}
+<div class="row g-3 mb-4">
+  {% for label, value in [('Patients', stats.patients), ('Doctors', stats.doctors), ("Today's appointments", stats.appointments), ('Pending lab tests', stats.pending_labs), ('Open invoices', stats.unpaid_invoices)] %}
+  <div class="col-6 col-lg"><div class="card panel stat-card h-100"><div class="card-body"><div class="text-secondary small">{{ label }}</div><div class="display-6 fw-semibold">{{ value }}</div></div></div></div>
+  {% endfor %}
+</div>
+{% endif %}
+{% if current_user.role in ['admin', 'receptionist', 'doctor', 'lab_tech', 'patient'] %}
+<section class="card panel mb-4">
+  <div class="card-body">
+    <h2 class="h5">Search appointments</h2>
+    <form class="row g-2" method="get">
+      <div class="col"><input class="form-control" name="q" value="{{ query }}" placeholder="Patient name, phone, token or appointment ID"></div>
+      <div class="col-auto"><button class="btn btn-outline-primary">Search</button></div>
+    </form>
+    {% if query %}
+    <div class="table-responsive mt-3"><table class="table table-sm align-middle"><thead><tr><th>Token / ID</th><th>Patient</th><th>Doctor</th><th>Date</th><th>Status</th></tr></thead><tbody>
+      {% for row in results %}<tr><td><a href="{{ url_for('appointments.detail', appointment_id=row.appointment_id) }}">#{{ row.token_number }} / {{ row.appointment_id }}</a></td><td><a href="{{ url_for('patients.detail', patient_id=row.patient_id) }}">{{ row.full_name }}</a><div class="small text-secondary">{{ row.phone }}</div></td><td>{{ row.doctor_name }}</td><td>{{ row.appointment_date }} {{ row.appointment_time }}</td><td>{{ row.status|replace('_', ' ')|title }}</td></tr>{% else %}<tr><td colspan="5" class="text-secondary">No matching appointments found.</td></tr>{% endfor %}
+    </tbody></table></div>
+    {% endif %}
+  </div>
+</section>
+{% endif %}
+<section class="card panel">
+  <div class="card-body">
+    <h2 class="h5">{% if current_user.role == 'patient' %}Your upcoming appointments{% else %}Today's queue{% endif %}</h2>
+    <div class="table-responsive"><table class="table align-middle mb-0"><thead><tr><th>Token</th><th>Patient</th><th>Doctor</th><th>Time</th><th>Status</th><th></th></tr></thead><tbody>
+    {% for item in appointments %}<tr><td>#{{ item.token_number }}</td><td>{{ item.patient_name }}</td><td>{{ item.doctor_name }}</td><td>{{ item.appointment_date }} {{ item.appointment_time }}</td><td>{{ item.status|replace('_', ' ')|title }}</td><td><a href="{{ url_for('appointments.detail', appointment_id=item.id) }}">Open</a></td></tr>
+    {% else %}<tr><td colspan="6" class="text-secondary">No appointments to show.</td></tr>{% endfor %}
+    </tbody></table></div>
+  </div>
+</section>
+{% endblock %}

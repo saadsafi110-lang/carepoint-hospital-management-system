@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Reschedule appointment · CarePoint HMS{% endblock %}
+{% block content %}
+<h1 class="h2 mb-3">Reschedule appointment #{{ appointment.id }}</h1>
+<form method="post" class="card panel p-4">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="row g-3"><div class="col-md-6"><label class="form-label">New date</label><input class="form-control" type="date" name="appointment_date" min="{{ today }}" value="{{ appointment.appointment_date }}" required></div><div class="col-md-6"><label class="form-label">New time</label><input class="form-control" type="time" name="appointment_time" value="{{ appointment.appointment_time }}" required></div></div>
+  <div class="mt-4"><button class="btn btn-primary">Save changes</button> <a class="btn btn-outline-secondary" href="{{ url_for('appointments.detail', appointment_id=appointment.id) }}">Cancel</a></div>
+</form>
+{% endblock %}

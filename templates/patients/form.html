@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if patient else 'Register' }} patient · CarePoint HMS{% endblock %}
+{% block content %}
+<h1 class="h2 mb-3">{{ 'Edit patient record' if patient else 'Register patient' }}</h1>
+<form method="post" class="card panel p-4">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="row g-3">
+    <div class="col-md-6"><label class="form-label">Full name *</label><input class="form-control" name="full_name" required value="{{ patient.full_name if patient else '' }}"></div>
+    <div class="col-md-3"><label class="form-label">Age</label><input class="form-control" type="number" min="0" max="150" name="age" value="{{ patient.age if patient and patient.age is not none else '' }}"></div>
+    <div class="col-md-3"><label class="form-label">Gender</label><select class="form-select" name="gender"><option value="">Select</option>{% for option in ['Female', 'Male', 'Non-binary', 'Unspecified'] %}<option {% if patient and patient.gender == option %}selected{% endif %}>{{ option }}</option>{% endfor %}</select></div>
+    <div class="col-md-4"><label class="form-label">Date of birth</label><input class="form-control" type="date" name="date_of_birth" value="{{ patient.date_of_birth if patient and patient.date_of_birth else '' }}"></div>
+    <div class="col-md-4"><label class="form-label">Phone</label><input class="form-control" name="phone" value="{{ patient.phone if patient else '' }}"></div>
+    <div class="col-md-4"><label class="form-label">Blood group</label><select class="form-select" name="blood_group"><option value="">Select</option>{% for option in ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'] %}<option {% if patient and patient.blood_group == option %}selected{% endif %}>{{ option }}</option>{% endfor %}</select></div>
+    <div class="col-md-6"><label class="form-label">Emergency contact</label><input class="form-control" name="emergency_contact" value="{{ patient.emergency_contact if patient else '' }}"></div>
+    <div class="col-md-6"><label class="form-label">Chronic conditions</label><textarea class="form-control" name="chronic_conditions" rows="2">{{ patient.chronic_conditions if patient else '' }}</textarea></div>
+    <div class="col-12"><label class="form-label">Allergies</label><textarea class="form-control" name="allergies" rows="2">{{ patient.allergies if patient else '' }}</textarea></div>
+  </div>
+  <div class="mt-4"><button class="btn btn-primary">Save patient</button> <a class="btn btn-outline-secondary" href="{{ url_for('patients.index') }}">Cancel</a></div>
+</form>
+{% endblock %}

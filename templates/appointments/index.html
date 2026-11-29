@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Appointments · CarePoint HMS{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3"><h1 class="h2">Appointments & queue</h1>{% if current_user.role in ['admin', 'receptionist', 'patient'] %}<a class="btn btn-primary" href="{{ url_for('appointments.create') }}">Book appointment</a>{% endif %}</div>
+<div class="card panel"><div class="table-responsive"><table class="table align-middle mb-0"><thead><tr><th>Date / time</th><th>Token</th><th>Patient</th><th>Doctor</th><th>Department</th><th>Status</th><th></th></tr></thead><tbody>
+{% for item in appointments %}<tr><td>{{ item.appointment_date }}<div class="small text-secondary">{{ item.appointment_time }}</div></td><td>#{{ item.token_number }}</td><td>{{ item.patient_name }}</td><td>{{ item.doctor_name }}</td><td>{{ item.department_name }}</td><td>{{ item.status|replace('_', ' ')|title }}</td><td><a href="{{ url_for('appointments.detail', appointment_id=item.id) }}">Open</a></td></tr>{% else %}<tr><td colspan="7" class="p-3 text-secondary">No appointments found.</td></tr>{% endfor %}
+</tbody></table></div></div>
+{% endblock %}

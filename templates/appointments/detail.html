@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Appointment #{{ appointment.id }} · CarePoint HMS{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3"><div><h1 class="h2 mb-1">Appointment #{{ appointment.id }}</h1><p class="text-secondary mb-0">{{ appointment.appointment_date }} at {{ appointment.appointment_time }} · Token #{{ appointment.token_number }}</p></div><span class="badge text-bg-primary fs-6">{{ appointment.status|replace('_', ' ')|title }}</span></div>
+<section class="card panel mb-3"><div class="card-body"><dl class="row mb-0"><dt class="col-sm-3">Patient</dt><dd class="col-sm-9"><a href="{{ url_for('patients.detail', patient_id=appointment.patient_id) }}">{{ appointment.patient_name }}</a></dd><dt class="col-sm-3">Doctor</dt><dd class="col-sm-9">{{ appointment.doctor_name }}</dd><dt class="col-sm-3">Reason</dt><dd class="col-sm-9">{{ appointment.reason or '—' }}</dd></dl></div></section>
+{% if current_user.role in ['admin', 'receptionist'] and appointment.status not in ['completed', 'cancelled'] %}<a class="btn btn-outline-primary mb-3" href="{{ url_for('appointments.reschedule', appointment_id=appointment.id) }}">Reschedule</a>{% endif %}
+{% if current_user.role in ['admin', 'receptionist', 'doctor'] %}
+<section class="card panel mb-3"><div class="card-body"><h2 class="h5">Update queue status</h2><form method="post" action="{{ url_for('appointments.update_status', appointment_id=appointment.id) }}" class="d-flex gap-2"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><select class="form-select" name="status"><option value="checked_in">Checked in</option><option value="in_consultation">In consultation</option><option value="completed">Completed</option><option value="no_show">No show</option><option value="cancelled">Cancelled</option></select><button class="btn btn-primary">Update</button></form></div></section>
+{% endif %}
+{% if current_user.role in ['admin', 'doctor'] and appointment.status not in ['cancelled', 'no_show'] %}<a class="btn btn-success" href="{{ url_for('consultations.consult', appointment_id=appointment.id) }}">Open consultation</a>{% endif %}
+{% endblock %}

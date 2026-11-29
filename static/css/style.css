@@ -1,0 +1,58 @@
+:root {
+  --page-background: #f3f6fb;
+  --card-border: #e4e9f2;
+  --ink: #1d2b3a;
+}
+
+body {
+  min-height: 100vh;
+  background: var(--page-background);
+  color: var(--ink);
+}
+
+.panel {
+  border: 1px solid var(--card-border);
+  border-radius: 0.8rem;
+  box-shadow: 0 0.2rem 0.8rem rgba(34, 54, 80, 0.04);
+}
+
+.stat-card {
+  border-top: 3px solid #0d6efd;
+}
+
+.demo-note {
+  border-radius: 0.6rem;
+  background: #f3f6fb;
+  padding: 0.8rem;
+}
+
+.visit-record {
+  border-left: 3px solid #0d6efd;
+  padding-left: 0.9rem;
+}
+
+table th {
+  white-space: nowrap;
+}
+
+@media print {
+  body {
+    background: white;
+  }
+
+  nav,
+  .no-print,
+  .alert {
+    display: none !important;
+  }
+
+  main.container {
+    max-width: 100%;
+    padding: 0;
+  }
+
+  .panel {
+    border: 0;
+    box-shadow: none;
+  }
+}

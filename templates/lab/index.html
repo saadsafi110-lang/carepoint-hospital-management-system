@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Laboratory · CarePoint HMS{% endblock %}
+{% block content %}
+<h1 class="h2 mb-3">Laboratory orders & reports</h1>
+<div class="card panel"><div class="table-responsive"><table class="table align-middle mb-0"><thead><tr><th>Order</th><th>Patient</th><th>Test</th><th>Status</th><th>Report</th>{% if current_user.role in ['admin', 'lab_tech'] %}<th>Actions</th>{% endif %}</tr></thead><tbody>
+{% for order in orders %}<tr><td>#{{ order.id }}<div class="small text-secondary">{{ order.created_at }}</div></td><td>{{ order.patient_name }}</td><td>{{ order.test_name }}</td><td>{{ order.status|replace('_', ' ')|title }}</td><td>{% if order.report_id %}<a href="{{ url_for('lab.download_report', report_id=order.report_id) }}">{{ order.original_name }}</a>{% else %}—{% endif %}</td>
+{% if current_user.role in ['admin', 'lab_tech'] %}<td><form method="post" action="{{ url_for('lab.update_status', order_id=order.id) }}" class="d-flex gap-1 mb-2"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><select class="form-select form-select-sm" name="status"><option value="ordered">Ordered</option><option value="in_progress">In progress</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option></select><button class="btn btn-sm btn-outline-primary">Set</button></form><form method="post" enctype="multipart/form-data" action="{{ url_for('lab.upload_report', order_id=order.id) }}" class="d-flex gap-1"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input class="form-control form-control-sm" type="file" name="report" accept=".pdf,.png,.jpg,.jpeg,.txt" required><button class="btn btn-sm btn-success">Upload</button></form></td>{% endif %}</tr>
+{% else %}<tr><td colspan="6" class="p-3 text-secondary">No laboratory orders found.</td></tr>{% endfor %}
+</tbody></table></div></div>
+{% endblock %}

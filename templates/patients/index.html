@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Patients · CarePoint HMS{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3"><h1 class="h2">Patients</h1>{% if current_user.role in ['admin', 'receptionist'] %}<a class="btn btn-primary" href="{{ url_for('patients.create') }}">Register patient</a>{% endif %}</div>
+{% if current_user.role != 'patient' %}
+<form class="row g-2 mb-3" method="get"><div class="col"><input class="form-control" name="q" value="{{ query }}" placeholder="Search name, phone or patient ID"></div><div class="col-auto"><button class="btn btn-outline-primary">Search</button></div></form>
+{% endif %}
+<div class="card panel"><div class="table-responsive"><table class="table align-middle mb-0"><thead><tr><th>ID</th><th>Name</th><th>Age</th><th>Phone</th><th>Blood group</th><th></th></tr></thead><tbody>
+{% for patient in patients %}<tr><td>{{ patient.id }}</td><td>{{ patient.full_name }}</td><td>{{ patient.age or '—' }}</td><td>{{ patient.phone }}</td><td>{{ patient.blood_group or '—' }}</td><td><a href="{{ url_for('patients.detail', patient_id=patient.id) }}">View</a></td></tr>{% else %}<tr><td colspan="6" class="text-secondary p-3">No patient records found.</td></tr>{% endfor %}
+</tbody></table></div></div>
+{% endblock %}

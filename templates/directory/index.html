@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Doctors & departments · CarePoint HMS{% endblock %}
+{% block content %}
+<h1 class="h2 mb-3">Doctors & departments</h1>
+<div class="row g-3">
+{% for doctor in doctors %}
+  <div class="col-md-6 col-xl-4"><article class="card panel h-100"><div class="card-body">
+    <div class="d-flex justify-content-between gap-2"><h2 class="h5 mb-1">{{ doctor.full_name }}</h2><span class="badge {{ 'text-bg-success' if doctor.availability_status == 'available' else 'text-bg-secondary' }}">{{ doctor.availability_status|title }}</span></div>
+    <div class="text-primary">{{ doctor.specialization }}</div><p class="text-secondary mb-2">{{ doctor.department_name }}</p>
+    <div><strong>Consultation fee:</strong> {{ '%.2f'|format(doctor.consultation_fee) }}</div>
+    <div class="mt-2"><strong>Schedule:</strong> {{ doctor.schedule or 'No schedule published' }}</div>
+  </div></article></div>
+{% else %}<div class="col-12"><div class="alert alert-info">No departments or doctors are available.</div></div>{% endfor %}
+</div>
+{% endblock %}

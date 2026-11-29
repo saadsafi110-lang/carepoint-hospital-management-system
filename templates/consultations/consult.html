@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Consultation · CarePoint HMS{% endblock %}
+{% block content %}
+<h1 class="h2">Consultation</h1>
+<p class="text-secondary">{{ appointment.patient_name }} · {{ appointment.appointment_date }} · Token #{{ appointment.token_number }}</p>
+{% if encounter %}
+<section class="card panel mb-3"><div class="card-body"><h2 class="h5">Visit record</h2><p><strong>Chief complaint:</strong> {{ encounter.chief_complaint }}</p><p><strong>Diagnosis:</strong> {{ encounter.diagnosis }}</p><p><strong>Conditions:</strong> {{ encounter.chronic_conditions or '—' }}</p><p><strong>Allergies:</strong> {{ encounter.allergies or '—' }}</p><p><strong>Notes:</strong> {{ encounter.notes or '—' }}</p>
+  <h3 class="h6">Prescription</h3><ul>{% for item in prescriptions %}<li>{{ item.medication }} · {{ item.dosage }} — {{ item.instructions }}</li>{% else %}<li>No medication prescribed.</li>{% endfor %}</ul>
+  <h3 class="h6">Lab orders</h3><ul>{% for order in lab_orders %}<li>{{ order.test_name }} · {{ order.status|title }}</li>{% else %}<li>No lab tests ordered.</li>{% endfor %}</ul>
+</div></section>
+{% else %}
+<section class="card panel p-4"><h2 class="h5">Patient alerts</h2><p><strong>Chronic conditions:</strong> {{ appointment.patient_conditions or 'None recorded' }}</p><p><strong>Allergies:</strong> {{ appointment.patient_allergies or 'None recorded' }}</p>
+<form method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="mb-3"><label class="form-label">Chief complaint *</label><textarea class="form-control" name="chief_complaint" rows="2" required></textarea></div>
+  <div class="mb-3"><label class="form-label">Diagnosis *</label><textarea class="form-control" name="diagnosis" rows="2" required></textarea></div>
+  <div class="row g-3"><div class="col-md-6"><label class="form-label">Chronic conditions</label><textarea class="form-control" name="chronic_conditions" rows="2">{{ appointment.patient_conditions }}</textarea></div><div class="col-md-6"><label class="form-label">Allergies</label><textarea class="form-control" name="allergies" rows="2">{{ appointment.patient_allergies }}</textarea></div></div>
+  <div class="my-3"><label class="form-label">Clinical notes</label><textarea class="form-control" name="notes" rows="3"></textarea></div>
+  <div class="border-top pt-3 mb-3"><div class="d-flex justify-content-between"><h3 class="h6">Prescription items</h3><button class="btn btn-sm btn-outline-primary" type="button" data-add-row="prescription">Add medication</button></div><div data-rows="prescription"><div class="row g-2 mb-2"><div class="col-md-4"><input class="form-control" name="medication[]" placeholder="Medication"></div><div class="col-md-3"><input class="form-control" name="dosage[]" placeholder="Dosage"></div><div class="col-md-5"><input class="form-control" name="instructions[]" placeholder="Instructions"></div></div></div></div>
+  <div class="border-top pt-3 mb-3"><div class="d-flex justify-content-between"><h3 class="h6">Laboratory tests</h3><button class="btn btn-sm btn-outline-primary" type="button" data-add-row="lab">Add test</button></div><div data-rows="lab"><div class="row g-2 mb-2"><div class="col-md-8"><input class="form-control" name="lab_test[]" placeholder="Test name"></div></div></div></div>
+  <button class="btn btn-success">Save consultation</button>
+  </form></section>
+{% elif current_user.role == 'patient' %}
+<section class="card panel p-4"><p class="mb-0">No consultation record is available for this appointment yet.</p></section>
+{% endif %}
+{% endblock %}

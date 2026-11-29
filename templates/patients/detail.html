@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}{{ patient.full_name }} · CarePoint HMS{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3"><div><h1 class="h2 mb-1">{{ patient.full_name }}</h1><div class="text-secondary">Patient ID {{ patient.id }}</div></div><a class="btn btn-outline-primary" href="{{ url_for('patients.edit', patient_id=patient.id) }}">Edit details</a></div>
+<div class="row g-3 mb-4">
+  <div class="col-md-6"><section class="card panel h-100"><div class="card-body"><h2 class="h5">Patient information</h2><dl class="row mb-0">
+    {% for label, value in [('Age', patient.age), ('Gender', patient.gender), ('Phone', patient.phone), ('Blood group', patient.blood_group), ('Emergency contact', patient.emergency_contact), ('Date of birth', patient.date_of_birth)] %}<dt class="col-sm-5">{{ label }}</dt><dd class="col-sm-7">{{ value or '—' }}</dd>{% endfor %}
+  </dl></div></section></div>
+  <div class="col-md-6"><section class="card panel h-100"><div class="card-body"><h2 class="h5">Medical alerts</h2><p><strong>Chronic conditions:</strong><br>{{ patient.chronic_conditions or 'None recorded' }}</p><p class="mb-0"><strong>Allergies:</strong><br>{{ patient.allergies or 'None recorded' }}</p></div></section></div>
+</div>
+<section class="card panel mb-4"><div class="card-body"><h2 class="h5">Appointment history</h2><div class="table-responsive"><table class="table align-middle"><thead><tr><th>Date</th><th>Doctor</th><th>Token</th><th>Status</th><th></th></tr></thead><tbody>
+{% for item in appointments %}<tr><td>{{ item.appointment_date }} {{ item.appointment_time }}</td><td>{{ item.doctor_name }}</td><td>#{{ item.token_number }}</td><td>{{ item.status|replace('_', ' ')|title }}</td><td><a href="{{ url_for('appointments.detail', appointment_id=item.id) }}">Open</a></td></tr>{% else %}<tr><td colspan="5">No appointments yet.</td></tr>{% endfor %}
+</tbody></table></div></div></section>
+<section class="card panel"><div class="card-body"><h2 class="h5">Visit records</h2>
+{% for visit in visits %}<article class="visit-record mb-3"><div class="d-flex justify-content-between"><strong>{{ visit.appointment_date }} · {{ visit.doctor_name }}</strong>{% if current_user.role in ['admin', 'doctor', 'patient'] %}<a href="{{ url_for('consultations.consult', appointment_id=visit.appointment_id) }}">Open visit</a>{% endif %}</div><div><strong>Chief complaint:</strong> {{ visit.chief_complaint }}</div><div><strong>Diagnosis:</strong> {{ visit.diagnosis }}</div><div><strong>Notes:</strong> {{ visit.notes or '—' }}</div></article>{% else %}<p class="text-secondary mb-0">No consultation records yet.</p>{% endfor %}
+</div></section>
+{% endblock %}
